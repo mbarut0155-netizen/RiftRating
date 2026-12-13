@@ -30,7 +30,19 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p RiftRating assembleDebug
+        
+run: |
+  cat >> RiftRating/app/build.gradle.kts <<'EOF'
+  tasks.withType<JavaCompile>().configureEach {
+      sourceCompatibility = "17"
+      targetCompatibility = "17"
+  }
+  tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+      kotlinOptions.jvmTarget = "17"
+  }
+  EOF
+  gradle -p RiftRating assembleDebug
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
