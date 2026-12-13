@@ -31,15 +31,31 @@ jobs:
 
       - name: Fix JVM targets
         run: |
-          cat >> RiftRating/app/build.gradle.kts <<'EOF'
-          tasks.withType<JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
-          }
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions.jvmTarget = "17"
-          }
-          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("RiftRating/app/build.gradle.kts")
+          s = p.read_text()
+
+          s = s.replace(
+              '    buildFeatures {',
+              '''    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlin {
+                  compilerOptions {
+                      jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                  }
+              }
+
+              buildFeatures {''',
+              1
+          )
+
+          p.write_text(s)
+          PY
 
       - name: Build APK
         run: gradle -p RiftRating assembleDebug
